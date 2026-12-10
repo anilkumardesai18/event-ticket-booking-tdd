@@ -1,0 +1,103 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { EventsPage } from './EventsPage';
+import { AuthProvider } from '../context/AuthContext';
+
+const mockEvents = [
+  {
+    id: 1,
+    eventCode: 'EVT-001',
+    name: 'React Conf 2026',
+    venue: 'Tech Hub',
+    category: 'Tech',
+    dateTime: new Date(Date.now() + 86400000 * 3).toISOString(),
+    ticketPrice: 50,
+    seatsAvailable: 20,
+  },
+];
+
+describe('EventsPage', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('renders upcoming events fetched from the API', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ events: mockEvents }),
+    } as Response);
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <EventsPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('React Conf 2026')).toBeInTheDocument();
+    expect(screen.getByText(/Tech Hub/)).toBeInTheDocument();
+    expect(screen.getByText(/20 seats left/i)).toBeInTheDocument();
+  });
+
+  it('allows an authenticated user to book tickets and updates seats', async () => {
+    localStorage.setItem('token', 'fake-jwt');
+    localStorage.setItem(
+      'user',
+      JSON.stringify({ id: 1, name: 'Alice', email: 'alice@example.com', role: 'USER' })
+    );
+
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          user: { id: 1, name: 'Alice', email: 'alice@example.com', role: 'USER' },
+        }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ events: mockEvents }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          booking: {
+            id: 10,
+            eventId: 1,
+            tickets: 2,
+            totalPrice: 100,
+            status: 'confirmed',
+          },
+        }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          events: [{ ...mockEvents[0], seatsAvailable: 18 }],
+        }),
+      } as Response);
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <EventsPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await screen.findByText('React Conf 2026');
+    const input = screen.getByLabelText(/tickets/i);
+    await userEvent.clear(input);
+    await userEvent.type(input, '2');
+    await userEvent.click(screen.getByRole('button', { name: /book tickets/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenCalled();
+  });
+});

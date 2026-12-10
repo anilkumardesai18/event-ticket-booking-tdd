@@ -87,3 +87,45 @@ npm test
 | `POST` | `/api/events/:id/book` | Authenticated | Book tickets atomically (`{ tickets }`, `prisma.$transaction`) |
 | `GET` | `/api/bookings/me` | Authenticated | List authenticated user's bookings |
 | `POST` | `/api/bookings/:id/cancel` | Owner | Cancel booking before event starts and restore seats (`prisma.$transaction`) |
+
+## My AI Usage
+
+### Tools Used
+- **Antigravity** (AI coding assistant) for TDD scaffolding, backend/frontend implementation, refactoring, and test verification.
+
+### How It Was Used
+- **Strict TDD Workflow**: Prompted Antigravity to write failing Vitest + Supertest and React Testing Library specs first (`RED`), verify failures, implement minimal clean-architecture layers (`routes -> controllers -> services -> Prisma`), and verify passing tests (`GREEN`) before committing.
+- **Database & Transaction Design**: Used Prisma ORM with SQLite (`dev.db` for development, `test.db` for integration tests) and `prisma.$transaction` for atomic seat reservation and cancellation.
+- **Frontend & Spec Alignment**: Generated React + Tailwind components and updated endpoints/UI controls to match the exact API specification.
+
+### Reflection
+- Enforcing **RED → GREEN** commits caught subtle issues early—such as Express route ordering (`/api/events/search` before `/api/events/:id`) and concurrent `fetch` state resets in `EventsPage` when refreshing seat counts after booking.
+- Keeping controllers thin and business rules inside service functions made validation, error handling (`{ "message": "..." }`), and unit/integration testing straightforward.
+
+## Final Test Report
+
+### Backend (`cd backend && npm test`)
+
+```text
+ RUN  v2.1.9 D:/Incubyte/backend
+
+ ✓ tests/events.test.ts (12 tests) 14656ms
+ ✓ tests/bookings.test.ts (11 tests) 16094ms
+ ✓ tests/auth.test.ts (7 tests) 12870ms
+
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+```
+
+### Frontend (`cd frontend && npm test`)
+
+```text
+ RUN  v2.1.9 D:/Incubyte/frontend
+
+ ✓ src/pages/BookingsPage.test.tsx (1 test) 346ms
+ ✓ src/pages/EventsPage.test.tsx (3 tests) 680ms
+ ✓ src/pages/LoginPage.test.tsx (1 test) 745ms
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+```

@@ -9,9 +9,10 @@ export const bookingController = {
     next: NextFunction
   ): Promise<void> {
     try {
+      const eventId = Number(req.params.id);
       const booking = await bookingService.createBooking({
         userId: req.user!.userId,
-        eventId: req.body.eventId,
+        eventId,
         tickets: req.body.tickets,
       });
       res.status(201).json({ booking });

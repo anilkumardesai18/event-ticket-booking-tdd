@@ -26,6 +26,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+export interface EventSearchParams {
+  name?: string;
+  venue?: string;
+  category?: string;
+  from?: string;
+  to?: string;
+  minPrice?: string;
+  maxPrice?: string;
+}
+
 export const authApi = {
   register(payload: { name: string; email: string; password: string; role?: string }) {
     return request<{ token: string; user: User }>('/auth/register', {
@@ -47,12 +57,18 @@ export const authApi = {
 };
 
 export const eventsApi = {
-  list(params?: { category?: string; search?: string }) {
+  list() {
+    return request<{ events: EventItem[] }>('/events');
+  },
+
+  search(params: EventSearchParams) {
     const query = new URLSearchParams();
-    if (params?.category) query.set('category', params.category);
-    if (params?.search) query.set('search', params.search);
-    const qs = query.toString();
-    return request<{ events: EventItem[] }>(`/events${qs ? `?${qs}` : ''}`);
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== '') {
+        query.set(key, value);
+      }
+    });
+    return request<{ events: EventItem[] }>(`/events/search?${query.toString()}`);
   },
 
   create(payload: {
@@ -69,23 +85,54 @@ export const eventsApi = {
       body: JSON.stringify(payload),
     });
   },
+
+  update(
+    id: number,
+    payload: Partial<{
+      eventCode: string;
+      name: string;
+      venue: string;
+      category: string;
+      dateTime: string;
+      ticketPrice: number;
+      seatsAvailable: number;
+    }>
+  ) {
+    return request<{ event: EventItem }>(`/events/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  remove(id: number) {
+    return request<{ message: string }>(`/events/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  addSeats(id: number, seats: number) {
+    return request<{ event: EventItem }>(`/events/${id}/add-seats`, {
+      method: 'POST',
+      body: JSON.stringify({ seats }),
+    });
+  },
 };
 
 export const bookingsApi = {
   list() {
-    return request<{ bookings: BookingItem[] }>('/bookings');
+    return request<{ bookings: BookingItem[] }>('/bookings/me');
   },
 
   create(payload: { eventId: number; tickets: number }) {
-    return request<{ booking: BookingItem }>('/bookings', {
+    return request<{ booking: BookingItem }>(`/events/${payload.eventId}/book`, {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ tickets: payload.tickets }),
     });
   },
 
   cancel(bookingId: number) {
     return request<{ booking: BookingItem }>(`/bookings/${bookingId}/cancel`, {
-      method: 'PATCH',
+      method: 'POST',
     });
   },
 };

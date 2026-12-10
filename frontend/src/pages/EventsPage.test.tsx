@@ -43,7 +43,7 @@ describe('EventsPage', () => {
     expect(screen.getByText(/20 seats left/i)).toBeInTheDocument();
   });
 
-  it('allows an authenticated user to book tickets and updates seats', async () => {
+  it('allows an authenticated user to book tickets via POST /api/events/:id/book', async () => {
     localStorage.setItem('token', 'fake-jwt');
     localStorage.setItem(
       'user',
@@ -63,7 +63,7 @@ describe('EventsPage', () => {
             }),
           } as Response;
         }
-        if (url.includes('/api/bookings') && init?.method === 'POST') {
+        if (url.includes('/api/events/1/book') && init?.method === 'POST') {
           currentEvents = [{ ...mockEvents[0], seatsAvailable: 18 }];
           return {
             ok: true,
@@ -101,6 +101,34 @@ describe('EventsPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument();
     });
-    expect(fetchMock).toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/events/1/book',
+      expect.objectContaining({ method: 'POST' })
+    );
+  });
+
+  it('queries /api/events/search when searching', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ events: mockEvents }),
+    } as Response);
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <EventsPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await screen.findByText('React Conf 2026');
+    await userEvent.type(screen.getByPlaceholderText(/search by name/i), 'React');
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/api/events/search?'),
+        expect.anything()
+      );
+    });
   });
 });

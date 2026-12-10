@@ -146,6 +146,68 @@ describe('Events API', () => {
     });
   });
 
+  describe('GET /api/events/search', () => {
+    it('filters upcoming events by name, venue, category, date range, and price range case-insensitively', async () => {
+      const day = 86400000;
+      const now = Date.now();
+
+      await prisma.event.createMany({
+        data: [
+          {
+            eventCode: 'SRCH-PAST',
+            name: 'Rock Past',
+            venue: 'Grand Arena',
+            category: 'Music',
+            dateTime: new Date(now - day),
+            ticketPrice: 50,
+            seatsAvailable: 20,
+          },
+          {
+            eventCode: 'SRCH-1',
+            name: 'Rock Festival',
+            venue: 'Grand Arena',
+            category: 'Music',
+            dateTime: new Date(now + day * 2),
+            ticketPrice: 60,
+            seatsAvailable: 50,
+          },
+          {
+            eventCode: 'SRCH-2',
+            name: 'Jazz Night',
+            venue: 'Blue Note Club',
+            category: 'Music',
+            dateTime: new Date(now + day * 5),
+            ticketPrice: 120,
+            seatsAvailable: 30,
+          },
+          {
+            eventCode: 'SRCH-3',
+            name: 'Tech Rockers',
+            venue: 'Convention Center',
+            category: 'Tech',
+            dateTime: new Date(now + day * 8),
+            ticketPrice: 40,
+            seatsAvailable: 80,
+          },
+        ],
+      });
+
+      const byNameAndVenue = await request(app).get(
+        '/api/events/search?name=rock&venue=grand'
+      );
+      expect(byNameAndVenue.status).toBe(200);
+      expect(byNameAndVenue.body.events).toHaveLength(1);
+      expect(byNameAndVenue.body.events[0].eventCode).toBe('SRCH-1');
+
+      const byPriceAndCategory = await request(app).get(
+        `/api/events/search?category=Music&minPrice=50&maxPrice=100&from=${new Date(now).toISOString()}&to=${new Date(now + day * 4).toISOString()}`
+      );
+      expect(byPriceAndCategory.status).toBe(200);
+      expect(byPriceAndCategory.body.events).toHaveLength(1);
+      expect(byPriceAndCategory.body.events[0].eventCode).toBe('SRCH-1');
+    });
+  });
+
   describe('GET /api/events/:id', () => {
     it('returns event details by id', async () => {
       const event = await prisma.event.create({
@@ -171,6 +233,138 @@ describe('Events API', () => {
 
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ message: 'Event not found' });
+    });
+  });
+
+  describe('PUT /api/events/:id', () => {
+    it('allows ADMIN to update any field of an event', async () => {
+      const adminToken = await registerAndGetToken('ADMIN');
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-UPD',
+          name: 'Old Name',
+          venue: 'Old Venue',
+          category: 'Music',
+          dateTime: new Date(Date.now() + 86400000),
+          ticketPrice: 25,
+          seatsAvailable: 40,
+        },
+      });
+
+      const res = await request(app)
+        .put(`/api/events/${event.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'New Name', ticketPrice: 75 });
+
+      expect(res.status).toBe(200);
+      expect(res.body.event).toMatchObject({
+        eventCode: 'EVT-UPD',
+        name: 'New Name',
+        ticketPrice: 75,
+      });
+    });
+
+    it('rejects updating to a duplicate eventCode with 400', async () => {
+      const adminToken = await registerAndGetToken('ADMIN');
+      const e1 = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-ONE',
+          name: 'One',
+          venue: 'V1',
+          category: 'Music',
+          dateTime: new Date(Date.now() + 86400000),
+          ticketPrice: 20,
+          seatsAvailable: 10,
+        },
+      });
+      const e2 = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-TWO',
+          name: 'Two',
+          venue: 'V2',
+          category: 'Music',
+          dateTime: new Date(Date.now() + 86400000),
+          ticketPrice: 20,
+          seatsAvailable: 10,
+        },
+      });
+
+      const res = await request(app)
+        .put(`/api/events/${e2.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ eventCode: e1.eventCode });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: 'Event code already exists' });
+    });
+
+    it('returns 404 when updating non-existent event', async () => {
+      const adminToken = await registerAndGetToken('ADMIN');
+      const res = await request(app)
+        .put('/api/events/99999')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Ghost' });
+
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual({ message: 'Event not found' });
+    });
+  });
+
+  describe('DELETE /api/events/:id', () => {
+    it('allows ADMIN to delete an event and returns 404 if not found', async () => {
+      const adminToken = await registerAndGetToken('ADMIN');
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-DEL',
+          name: 'Delete Me',
+          venue: 'Hall',
+          category: 'Tech',
+          dateTime: new Date(Date.now() + 86400000),
+          ticketPrice: 10,
+          seatsAvailable: 15,
+        },
+      });
+
+      const delRes = await request(app)
+        .delete(`/api/events/${event.id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(delRes.status).toBe(200);
+
+      const missingRes = await request(app)
+        .delete(`/api/events/${event.id}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(missingRes.status).toBe(404);
+      expect(missingRes.body).toEqual({ message: 'Event not found' });
+    });
+  });
+
+  describe('POST /api/events/:id/add-seats', () => {
+    it('allows ADMIN to add seats when integer >= 1 and rejects invalid seats with 400', async () => {
+      const adminToken = await registerAndGetToken('ADMIN');
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-SEATS',
+          name: 'Seat Event',
+          venue: 'Hall',
+          category: 'Tech',
+          dateTime: new Date(Date.now() + 86400000),
+          ticketPrice: 10,
+          seatsAvailable: 15,
+        },
+      });
+
+      const badRes = await request(app)
+        .post(`/api/events/${event.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 0 });
+      expect(badRes.status).toBe(400);
+
+      const goodRes = await request(app)
+        .post(`/api/events/${event.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(goodRes.status).toBe(200);
+      expect(goodRes.body.event.seatsAvailable).toBe(25);
     });
   });
 });

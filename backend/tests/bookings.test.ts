@@ -12,12 +12,14 @@ async function registerUser(email: string, name = 'User') {
   return res.body as { token: string; user: { id: number; email: string } };
 }
 
-async function createEvent(overrides: Partial<{
-  eventCode: string;
-  dateTime: Date;
-  ticketPrice: number;
-  seatsAvailable: number;
-}> = {}) {
+async function createEvent(
+  overrides: Partial<{
+    eventCode: string;
+    dateTime: Date;
+    ticketPrice: number;
+    seatsAvailable: number;
+  }> = {}
+) {
   return prisma.event.create({
     data: {
       eventCode: overrides.eventCode ?? `EVT-${Date.now()}-${Math.random()}`,
@@ -32,15 +34,15 @@ async function createEvent(overrides: Partial<{
 }
 
 describe('Bookings API', () => {
-  describe('POST /api/bookings', () => {
+  describe('POST /api/events/:id/book', () => {
     it('books tickets, calculates totalPrice, and decrements seatsAvailable atomically', async () => {
       const { token } = await registerUser('buyer@example.com');
       const event = await createEvent({ ticketPrice: 40, seatsAvailable: 10 });
 
       const res = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event.id, tickets: 3 });
+        .send({ tickets: 3 });
 
       expect(res.status).toBe(201);
       expect(res.body.booking).toMatchObject({
@@ -59,15 +61,15 @@ describe('Bookings API', () => {
       const event = await createEvent({ seatsAvailable: 10 });
 
       const zeroRes = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event.id, tickets: 0 });
+        .send({ tickets: 0 });
       expect(zeroRes.status).toBe(400);
 
       const floatRes = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event.id, tickets: 1.5 });
+        .send({ tickets: 1.5 });
       expect(floatRes.status).toBe(400);
 
       const updatedEvent = await prisma.event.findUnique({ where: { id: event.id } });
@@ -79,9 +81,9 @@ describe('Bookings API', () => {
       const event = await createEvent({ seatsAvailable: 5 });
 
       const res = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event.id, tickets: 6 });
+        .send({ tickets: 6 });
 
       expect(res.status).toBe(400);
       expect(res.body.message).toBeDefined();
@@ -98,9 +100,9 @@ describe('Bookings API', () => {
       });
 
       const res = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${pastEvent.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: pastEvent.id, tickets: 2 });
+        .send({ tickets: 2 });
 
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ message: 'Cannot book a past event' });
@@ -111,9 +113,9 @@ describe('Bookings API', () => {
       const event = await createEvent({ ticketPrice: 100, seatsAvailable: 10 });
 
       const res = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event.id, tickets: 2 });
+        .send({ tickets: 2 });
 
       expect(res.status).toBe(201);
       expect(res.body.booking.totalPrice).toBe(200);
@@ -130,24 +132,24 @@ describe('Bookings API', () => {
     });
   });
 
-  describe('GET /api/bookings', () => {
+  describe('GET /api/bookings/me', () => {
     it('returns only the authenticated user bookings with event details', async () => {
       const user1 = await registerUser('u1@example.com');
       const user2 = await registerUser('u2@example.com');
       const event = await createEvent({ seatsAvailable: 10 });
 
       await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${user1.token}`)
-        .send({ eventId: event.id, tickets: 2 });
+        .send({ tickets: 2 });
 
       await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${user2.token}`)
-        .send({ eventId: event.id, tickets: 1 });
+        .send({ tickets: 1 });
 
       const res = await request(app)
-        .get('/api/bookings')
+        .get('/api/bookings/me')
         .set('Authorization', `Bearer ${user1.token}`);
 
       expect(res.status).toBe(200);
@@ -157,18 +159,18 @@ describe('Bookings API', () => {
     });
   });
 
-  describe('PATCH /api/bookings/:id/cancel', () => {
+  describe('POST /api/bookings/:id/cancel', () => {
     it('cancels a booking by owner before event starts and returns seats', async () => {
       const { token } = await registerUser('owner@example.com');
       const event = await createEvent({ seatsAvailable: 10 });
 
       const bookRes = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event.id, tickets: 4 });
+        .send({ tickets: 4 });
 
       const cancelRes = await request(app)
-        .patch(`/api/bookings/${bookRes.body.booking.id}/cancel`)
+        .post(`/api/bookings/${bookRes.body.booking.id}/cancel`)
         .set('Authorization', `Bearer ${token}`);
 
       expect(cancelRes.status).toBe(200);
@@ -184,12 +186,12 @@ describe('Bookings API', () => {
       const event = await createEvent({ seatsAvailable: 10 });
 
       const bookRes = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${owner.token}`)
-        .send({ eventId: event.id, tickets: 2 });
+        .send({ tickets: 2 });
 
       const cancelRes = await request(app)
-        .patch(`/api/bookings/${bookRes.body.booking.id}/cancel`)
+        .post(`/api/bookings/${bookRes.body.booking.id}/cancel`)
         .set('Authorization', `Bearer ${other.token}`);
 
       expect(cancelRes.status).toBe(403);
@@ -201,16 +203,16 @@ describe('Bookings API', () => {
       const event = await createEvent({ seatsAvailable: 10 });
 
       const bookRes = await request(app)
-        .post('/api/bookings')
+        .post(`/api/events/${event.id}/book`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event.id, tickets: 3 });
+        .send({ tickets: 3 });
 
       await request(app)
-        .patch(`/api/bookings/${bookRes.body.booking.id}/cancel`)
+        .post(`/api/bookings/${bookRes.body.booking.id}/cancel`)
         .set('Authorization', `Bearer ${token}`);
 
       const secondCancelRes = await request(app)
-        .patch(`/api/bookings/${bookRes.body.booking.id}/cancel`)
+        .post(`/api/bookings/${bookRes.body.booking.id}/cancel`)
         .set('Authorization', `Bearer ${token}`);
 
       expect(secondCancelRes.status).toBe(400);
@@ -238,11 +240,33 @@ describe('Bookings API', () => {
       });
 
       const res = await request(app)
-        .patch(`/api/bookings/${booking.id}/cancel`)
+        .post(`/api/bookings/${booking.id}/cancel`)
         .set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ message: 'Cannot cancel booking after event has started' });
+    });
+  });
+
+  describe('Deprecated booking endpoints removed', () => {
+    it('returns 404 for old POST /api/bookings, GET /api/bookings, and PATCH /api/bookings/:id/cancel', async () => {
+      const { token } = await registerUser('old@example.com');
+
+      const postOld = await request(app)
+        .post('/api/bookings')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ eventId: 1, tickets: 1 });
+      expect(postOld.status).toBe(404);
+
+      const getOld = await request(app)
+        .get('/api/bookings')
+        .set('Authorization', `Bearer ${token}`);
+      expect(getOld.status).toBe(404);
+
+      const patchOld = await request(app)
+        .patch('/api/bookings/1/cancel')
+        .set('Authorization', `Bearer ${token}`);
+      expect(patchOld.status).toBe(404);
     });
   });
 });

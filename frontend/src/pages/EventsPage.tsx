@@ -5,8 +5,11 @@ import { EventItem } from '../types';
 
 export function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [search, setSearch] = useState('');
+  const [name, setName] = useState('');
+  const [venue, setVenue] = useState('');
   const [category, setCategory] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -14,17 +17,17 @@ export function EventsPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await eventsApi.list({
-        category: category || undefined,
-        search: search || undefined,
-      });
+      const hasFilters = Boolean(name || venue || category || minPrice || maxPrice);
+      const res = hasFilters
+        ? await eventsApi.search({ name, venue, category, minPrice, maxPrice })
+        : await eventsApi.list();
       setEvents(res.events ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load events');
     } finally {
       setLoading(false);
     }
-  }, [category, search]);
+  }, [name, venue, category, minPrice, maxPrice]);
 
   useEffect(() => {
     loadEvents();
@@ -32,7 +35,7 @@ export function EventsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Upcoming Events</h1>
           <p className="text-sm text-slate-600">
@@ -40,19 +43,40 @@ export function EventsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           <input
             type="text"
-            placeholder="Search events..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name..."
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
           />
           <input
             type="text"
-            placeholder="Filter by category"
+            placeholder="Venue..."
+            value={venue}
+            onChange={(e) => setVenue(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+          />
+          <input
+            type="text"
+            placeholder="Category..."
             value={category}
             onChange={(e) => setCategory(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+          />
+          <input
+            type="number"
+            placeholder="Min price"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+          />
+          <input
+            type="number"
+            placeholder="Max price"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
           />
         </div>
@@ -73,7 +97,7 @@ export function EventsPage() {
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} onBooked={loadEvents} />
+            <EventCard key={event.id} event={event} onUpdated={loadEvents} />
           ))}
         </div>
       )}

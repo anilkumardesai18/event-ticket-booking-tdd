@@ -72,12 +72,18 @@ npm test
 
 ## API Endpoints
 
-- `POST /api/auth/register` — Register user (`USER` or `ADMIN`)
-- `POST /api/auth/login` — Authenticate and receive JWT
-- `GET /api/auth/me` — Get current authenticated user
-- `GET /api/events` — List upcoming events sorted by `dateTime` ascending
-- `GET /api/events/:id` — Get single event details
-- `POST /api/events` — Create event (`ADMIN` only, unique `eventCode`)
-- `GET /api/bookings` — List authenticated user's bookings
-- `POST /api/bookings` — Book tickets atomically (`prisma.$transaction`)
-- `PATCH /api/bookings/:id/cancel` — Cancel own booking before event starts and restore seats (`prisma.$transaction`)
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Public | Register user (`USER` or `ADMIN`) |
+| `POST` | `/api/auth/login` | Public | Authenticate and receive JWT |
+| `GET` | `/api/auth/me` | Authenticated | Get current authenticated user |
+| `GET` | `/api/events` | Public | List upcoming events sorted by `dateTime` ascending |
+| `GET` | `/api/events/search` | Public | Search upcoming events (`name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`) |
+| `GET` | `/api/events/:id` | Public | Get single event details |
+| `POST` | `/api/events` | Admin | Create event (unique `eventCode`) |
+| `PUT` | `/api/events/:id` | Admin | Update event fields (unique `eventCode`) |
+| `DELETE` | `/api/events/:id` | Admin | Delete event |
+| `POST` | `/api/events/:id/add-seats` | Admin | Increment `seatsAvailable` (`{ seats }`, integer >= 1) |
+| `POST` | `/api/events/:id/book` | Authenticated | Book tickets atomically (`{ tickets }`, `prisma.$transaction`) |
+| `GET` | `/api/bookings/me` | Authenticated | List authenticated user's bookings |
+| `POST` | `/api/bookings/:id/cancel` | Owner | Cancel booking before event starts and restore seats (`prisma.$transaction`) |

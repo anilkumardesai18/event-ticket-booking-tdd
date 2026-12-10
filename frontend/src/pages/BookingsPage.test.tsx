@@ -37,23 +37,29 @@ describe('BookingsPage', () => {
   });
 
   it('renders user bookings and allows cancelling a confirmed booking', async () => {
-    vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          user: { id: 1, name: 'Alice', email: 'alice@example.com', role: 'USER' },
-        }),
-      } as Response)
-      .mockResolvedValueOnce({
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/api/auth/me')) {
+        return {
+          ok: true,
+          json: async () => ({
+            user: { id: 1, name: 'Alice', email: 'alice@example.com', role: 'USER' },
+          }),
+        } as Response;
+      }
+      if (url.includes('/cancel') && init?.method === 'PATCH') {
+        return {
+          ok: true,
+          json: async () => ({
+            booking: { ...mockBookings[0], status: 'cancelled' },
+          }),
+        } as Response;
+      }
+      return {
         ok: true,
         json: async () => ({ bookings: mockBookings }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          booking: { ...mockBookings[0], status: 'cancelled' },
-        }),
-      } as Response);
+      } as Response;
+    });
 
     render(
       <MemoryRouter>

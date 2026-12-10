@@ -36,8 +36,8 @@ describe('BookingsPage', () => {
     );
   });
 
-  it('renders user bookings and allows cancelling a confirmed booking', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+  it('fetches /api/bookings/me and cancels via POST /api/bookings/:id/cancel', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url.includes('/api/auth/me')) {
         return {
@@ -47,7 +47,7 @@ describe('BookingsPage', () => {
           }),
         } as Response;
       }
-      if (url.includes('/cancel') && init?.method === 'PATCH') {
+      if (url.includes('/api/bookings/5/cancel') && init?.method === 'POST') {
         return {
           ok: true,
           json: async () => ({
@@ -55,10 +55,13 @@ describe('BookingsPage', () => {
           }),
         } as Response;
       }
-      return {
-        ok: true,
-        json: async () => ({ bookings: mockBookings }),
-      } as Response;
+      if (url.includes('/api/bookings/me')) {
+        return {
+          ok: true,
+          json: async () => ({ bookings: mockBookings }),
+        } as Response;
+      }
+      return { ok: false, json: async () => ({ message: 'Not found' }) } as Response;
     });
 
     render(
@@ -75,5 +78,9 @@ describe('BookingsPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
     });
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/bookings/5/cancel',
+      expect.objectContaining({ method: 'POST' })
+    );
   });
 });

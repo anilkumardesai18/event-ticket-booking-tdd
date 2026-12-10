@@ -50,36 +50,39 @@ describe('EventsPage', () => {
       JSON.stringify({ id: 1, name: 'Alice', email: 'alice@example.com', role: 'USER' })
     );
 
+    let currentEvents = mockEvents;
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          user: { id: 1, name: 'Alice', email: 'alice@example.com', role: 'USER' },
-        }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ events: mockEvents }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          booking: {
-            id: 10,
-            eventId: 1,
-            tickets: 2,
-            totalPrice: 100,
-            status: 'confirmed',
-          },
-        }),
-      } as Response)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          events: [{ ...mockEvents[0], seatsAvailable: 18 }],
-        }),
-      } as Response);
+      .mockImplementation(async (input, init) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('/api/auth/me')) {
+          return {
+            ok: true,
+            json: async () => ({
+              user: { id: 1, name: 'Alice', email: 'alice@example.com', role: 'USER' },
+            }),
+          } as Response;
+        }
+        if (url.includes('/api/bookings') && init?.method === 'POST') {
+          currentEvents = [{ ...mockEvents[0], seatsAvailable: 18 }];
+          return {
+            ok: true,
+            json: async () => ({
+              booking: {
+                id: 10,
+                eventId: 1,
+                tickets: 2,
+                totalPrice: 100,
+                status: 'confirmed',
+              },
+            }),
+          } as Response;
+        }
+        return {
+          ok: true,
+          json: async () => ({ events: currentEvents }),
+        } as Response;
+      });
 
     render(
       <MemoryRouter>

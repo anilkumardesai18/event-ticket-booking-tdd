@@ -37,63 +37,84 @@ export function BookingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">My Bookings</h1>
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <div className="mb-6">
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          My Bookings
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          View your ticket reservations and manage upcoming cancellations.
+        </p>
+      </div>
 
       {error && (
-        <div className="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+        >
           {error}
         </div>
       )}
 
       {loading ? (
-        <p className="text-sm text-slate-500">Loading bookings...</p>
+        <p className="py-8 text-center text-sm text-slate-500">
+          Loading bookings...
+        </p>
       ) : bookings.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-          You have no bookings yet.
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+          You have no bookings yet. Browse upcoming events to reserve your seats!
         </div>
       ) : (
         <div className="space-y-4">
-          {bookings.map((booking) => (
-            <div
-              key={booking.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold text-slate-900">
-                    {booking.event.name}
-                  </h3>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      booking.status === 'confirmed'
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {booking.status}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">
-                  {booking.event.venue} • {new Date(booking.event.dateTime).toLocaleString()}
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {booking.tickets} ticket(s) • Total: ${booking.totalPrice.toFixed(2)}
-                </p>
-              </div>
+          {bookings.map((booking) => {
+            const isConfirmed = booking.status === 'confirmed';
+            const canCancel =
+              isConfirmed && new Date(booking.event.dateTime) > new Date();
 
-              {booking.status === 'confirmed' &&
-                new Date(booking.event.dateTime) > new Date() && (
+            return (
+              <div
+                key={booking.id}
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {booking.event.name}
+                    </h3>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${
+                        isConfirmed
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      {booking.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {booking.event.venue} •{' '}
+                    {new Date(booking.event.dateTime).toLocaleString()}
+                  </p>
+                  <p className="mt-1.5 text-sm font-medium text-slate-700">
+                    {booking.tickets} ticket(s) • Total:{' '}
+                    <span className="font-bold text-slate-900">
+                      ${booking.totalPrice.toFixed(2)}
+                    </span>
+                  </p>
+                </div>
+
+                {canCancel && (
                   <button
                     type="button"
                     onClick={() => handleCancel(booking.id)}
-                    className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500"
+                    className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-500"
                   >
                     Cancel Booking
                   </button>
                 )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

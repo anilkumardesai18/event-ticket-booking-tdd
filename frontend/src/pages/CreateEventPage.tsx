@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { eventsApi } from '../api/client';
 
+const CATEGORIES = ['Concert', 'Conference', 'Sports', 'Theatre'];
+
 export function CreateEventPage() {
   const navigate = useNavigate();
   const [eventCode, setEventCode] = useState('');
   const [name, setName] = useState('');
   const [venue, setVenue] = useState('');
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState('Concert');
   const [dateTime, setDateTime] = useState('');
   const [ticketPrice, setTicketPrice] = useState('');
   const [seatsAvailable, setSeatsAvailable] = useState('');
@@ -38,130 +40,165 @@ export function CreateEventPage() {
   };
 
   return (
-    <div className="mx-auto mt-8 max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-2xl font-bold text-slate-900">Create Event</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Publish a new upcoming event for ticket bookings.
-      </p>
+    <div className="mx-auto max-w-xl px-4 py-10">
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+        <h1 className="text-2xl font-bold text-slate-900">
+          Admin — Create Event
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Publish a new upcoming event for ticket bookings.
+        </p>
 
-      {error && (
-        <div className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+          >
+            {error}
+          </div>
+        )}
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="eventCode"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Event Code
+              </label>
+              <input
+                id="eventCode"
+                type="text"
+                required
+                placeholder="EVT-2026"
+                value={eventCode}
+                onChange={(e) => setEventCode(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="category"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Category
+              </label>
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           <div>
-            <label htmlFor="eventCode" className="block text-sm font-medium text-slate-700">
-              Event Code
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Event Name
             </label>
             <input
-              id="eventCode"
+              id="name"
               type="text"
               required
-              value={eventCode}
-              onChange={(e) => setEventCode(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              placeholder="Summer Music Festival"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
             />
           </div>
+
           <div>
-            <label htmlFor="category" className="block text-sm font-medium text-slate-700">
-              Category
+            <label
+              htmlFor="venue"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Venue
             </label>
             <input
-              id="category"
+              id="venue"
               type="text"
               required
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              placeholder="Grand Arena"
+              value={venue}
+              onChange={(e) => setVenue(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
             />
           </div>
-        </div>
 
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-slate-700">
-            Event Name
-          </label>
-          <input
-            id="name"
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="venue" className="block text-sm font-medium text-slate-700">
-            Venue
-          </label>
-          <input
-            id="venue"
-            type="text"
-            required
-            value={venue}
-            onChange={(e) => setVenue(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="dateTime" className="block text-sm font-medium text-slate-700">
-            Date & Time
-          </label>
-          <input
-            id="dateTime"
-            type="datetime-local"
-            required
-            value={dateTime}
-            onChange={(e) => setDateTime(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="ticketPrice" className="block text-sm font-medium text-slate-700">
-              Ticket Price ($)
+            <label
+              htmlFor="dateTime"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Date &amp; Time
             </label>
             <input
-              id="ticketPrice"
-              type="number"
-              min={0}
-              step="0.01"
+              id="dateTime"
+              type="datetime-local"
               required
-              value={ticketPrice}
-              onChange={(e) => setTicketPrice(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              value={dateTime}
+              onChange={(e) => setDateTime(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
             />
           </div>
-          <div>
-            <label htmlFor="seatsAvailable" className="block text-sm font-medium text-slate-700">
-              Seats Available
-            </label>
-            <input
-              id="seatsAvailable"
-              type="number"
-              min={1}
-              required
-              value={seatsAvailable}
-              onChange={(e) => setSeatsAvailable(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-        </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-lg bg-indigo-600 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-        >
-          {submitting ? 'Creating...' : 'Create Event'}
-        </button>
-      </form>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="ticketPrice"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Ticket Price ($)
+              </label>
+              <input
+                id="ticketPrice"
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                value={ticketPrice}
+                onChange={(e) => setTicketPrice(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="seatsAvailable"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Seats Available
+              </label>
+              <input
+                id="seatsAvailable"
+                type="number"
+                min={1}
+                required
+                value={seatsAvailable}
+                onChange={(e) => setSeatsAvailable(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-60"
+          >
+            {submitting ? 'Creating Event...' : 'Create Event'}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

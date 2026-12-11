@@ -1,5 +1,7 @@
 # Event Ticket Booking System — TDD Kata
 
+![Node](https://img.shields.io/badge/Node-20-green) ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue) ![React](https://img.shields.io/badge/React-18-61dafb) ![Prisma](https://img.shields.io/badge/Prisma-SQLite-2d3748) ![Tests](https://img.shields.io/badge/Tests-35_Passed-brightgreen)
+
 A full-stack Event Ticket Booking System built strictly following **Test-Driven Development (RED -> GREEN -> REFACTOR)** with clean, layered architecture.
 
 ## Tech Stack
@@ -7,6 +9,31 @@ A full-stack Event Ticket Booking System built strictly following **Test-Driven 
 - **Backend**: Node.js, TypeScript, Express, Prisma ORM, SQLite (`dev.db`), JWT, bcrypt
 - **Frontend**: React, Vite, Tailwind CSS, React Router
 - **Testing**: Vitest, Supertest, React Testing Library
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| 🔐 Auth | Register & login with bcrypt-hashed passwords, JWT tokens, and `USER`/`ADMIN` roles |
+| 🎟️ Events | Upcoming events listing sorted by date, with unique `eventCode` enforcement |
+| 📅 Booking | Transactional ticket booking (`prisma.$transaction`) with seat decrement & `totalPrice` snapshot |
+| ❌ Cancel | Owner-only cancellation before event starts, once-only, atomically restoring seats |
+| 👑 Admin | Create, edit, delete events, and add seats (`POST /api/events/:id/add-seats`) |
+| 🔍 Search & Filters | Case-insensitive `name`/`venue` search, category, date range, and price range filters |
+
+## Screenshots
+
+- **Login**: ![Login](screenshots/01-login.png)
+- **Dashboard**: ![Dashboard](screenshots/02-dashboard.png)
+- **Booking**: ![Booking](screenshots/03-book.png)
+- **My Bookings**: ![My Bookings](screenshots/04-my-bookings.png)
+- **Admin**: ![Admin](screenshots/05-admin.png)
+- **Prisma Studio**: ![Prisma Studio](screenshots/06-prisma-studio.png)
+
+## Demo Credentials
+
+- **Admin**: `admin@test.com` / `admin123` (change role to `ADMIN` in Prisma Studio)
+- **User**: `anil@test.com` / `anil123`
 
 ## Folder Structure
 

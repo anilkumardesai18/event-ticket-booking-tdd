@@ -23,17 +23,25 @@ A full-stack Event Ticket Booking System built strictly following **Test-Driven 
 
 ## Screenshots
 
-- **Login**: ![Login](screenshots/01-login.png)
-- **Dashboard**: ![Dashboard](screenshots/02-dashboard.png)
-- **Booking**: ![Booking](screenshots/03-book.png)
-- **My Bookings**: ![My Bookings](screenshots/04-my-bookings.png)
-- **Admin**: ![Admin](screenshots/05-admin.png)
-- **Prisma Studio**: ![Prisma Studio](screenshots/06-prisma-studio.png)
+### Login
+![Login](screenshots/01-login.png)
+
+### Dashboard
+![Dashboard](screenshots/02-dashboard.png)
+
+### Booking
+![Booking](screenshots/03-booking.png)
+
+### Admin
+![Admin](screenshots/04-admin.png)
+
+### Prisma Studio
+![Prisma Studio](screenshots/05-prisma-studio.png)
 
 ## Demo Credentials
 
-- **Admin**: `admin@test.com` / `admin123` (change role to `ADMIN` in Prisma Studio)
-- **User**: `anil@test.com` / `anil123`
+- **Admin**: `anilkumardesau18@gmail.com` / `445566`
+- **User**: `user@example.com` / `445566`
 
 ## Folder Structure
 

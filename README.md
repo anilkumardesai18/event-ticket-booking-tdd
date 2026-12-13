@@ -169,3 +169,4 @@ Built with AI assistance (Google Antigravity). Full session history in `prompts/
  Test Files  3 passed (3)
       Tests  5 passed (5)
 ```
+### "Note: Live demo on Render uses ephemeral SQLite, data resets on redeploy — this is expected for kata. Local development data persists."

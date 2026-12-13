@@ -125,6 +125,8 @@ npm test
 
 ## My AI Usage
 
+Built with AI assistance (Google Antigravity). Full session history in `prompts/` folder.
+
 ### Tools Used
 - **Google Antigravity** (AI coding assistant): Used for TDD, backend API, frontend, tests, debugging, and test verification.
 - **Meta AI**: Used for planning, understanding assessment requirements, verifying checklist against the assessment PDF, and interview prep.

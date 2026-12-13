@@ -14,6 +14,19 @@ app.use(
 );
 app.use(express.json());
 
+app.get('/', (_req, res) => {
+  res.json({
+    message: 'TicketHub API is running',
+    status: 'ok',
+    endpoints: [
+      '/api/auth/register',
+      '/api/auth/login',
+      '/api/events',
+      '/api/bookings/me',
+    ],
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });

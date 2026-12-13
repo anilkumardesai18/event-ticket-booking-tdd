@@ -4,6 +4,12 @@ import { eventsApi } from '../api/client';
 
 const CATEGORIES = ['Concert', 'Conference', 'Sports', 'Theatre'];
 
+function getNowLocal(): string {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 16);
+}
+
 export function CreateEventPage() {
   const navigate = useNavigate();
   const [eventCode, setEventCode] = useState('');
@@ -19,6 +25,12 @@ export function CreateEventPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (new Date(dateTime) <= new Date()) {
+      setError('Event date must be in future');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -146,6 +158,7 @@ export function CreateEventPage() {
               id="dateTime"
               type="datetime-local"
               required
+              min={getNowLocal()}
               value={dateTime}
               onChange={(e) => setDateTime(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"

@@ -97,6 +97,30 @@ describe('Events API', () => {
       expect(res.status).toBe(403);
       expect(res.body.message).toBeDefined();
     });
+
+    it('rejects creating an event with dateTime in the past with 400', async () => {
+      const adminToken = await registerAndGetToken('ADMIN');
+      const pastDate = new Date(Date.now() - 86400000).toISOString();
+
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'EVT-PAST',
+          name: 'Past Event',
+          venue: 'Main Hall',
+          category: 'Concert',
+          dateTime: pastDate,
+          ticketPrice: 25,
+          seatsAvailable: 50,
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: 'Event date must be in future' });
+
+      const found = await prisma.event.findUnique({ where: { eventCode: 'EVT-PAST' } });
+      expect(found).toBeNull();
+    });
   });
 
   describe('GET /api/events', () => {
@@ -307,6 +331,33 @@ describe('Events API', () => {
 
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ message: 'Event not found' });
+    });
+
+    it('rejects updating an event with dateTime in the past with 400', async () => {
+      const adminToken = await registerAndGetToken('ADMIN');
+      const futureDate = new Date(Date.now() + 86400000 * 3);
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-NOPAST-UPD',
+          name: 'Upcoming Event',
+          venue: 'Hall',
+          category: 'Concert',
+          dateTime: futureDate,
+          ticketPrice: 30,
+          seatsAvailable: 20,
+        },
+      });
+
+      const res = await request(app)
+        .put(`/api/events/${event.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ dateTime: new Date(Date.now() - 86400000).toISOString() });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: 'Event date must be in future' });
+
+      const unchanged = await prisma.event.findUnique({ where: { id: event.id } });
+      expect(unchanged?.dateTime.toISOString()).toBe(futureDate.toISOString());
     });
   });
 

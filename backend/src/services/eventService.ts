@@ -48,6 +48,9 @@ function validateEventInput(input: CreateEventInput) {
   if (Number.isNaN(parsedDate.getTime())) {
     throw new AppError('Invalid dateTime', 400);
   }
+  if (parsedDate < new Date()) {
+    throw new AppError('Event date must be in future', 400);
+  }
 
   if (
     typeof input.ticketPrice !== 'number' ||
@@ -217,6 +220,9 @@ export const eventService = {
       const parsedDate = new Date(input.dateTime);
       if (Number.isNaN(parsedDate.getTime())) {
         throw new AppError('Invalid dateTime', 400);
+      }
+      if (parsedDate < new Date()) {
+        throw new AppError('Event date must be in future', 400);
       }
       data.dateTime = parsedDate;
     }

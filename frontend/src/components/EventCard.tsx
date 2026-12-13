@@ -89,6 +89,12 @@ export function EventCard({ event, onUpdated }: EventCardProps) {
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    if (new Date(editDateTime) <= new Date()) {
+      setError('Event date must be in future');
+      return;
+    }
+
     try {
       await eventsApi.update(event.id, {
         eventCode: editCode,
@@ -190,6 +196,7 @@ export function EventCard({ event, onUpdated }: EventCardProps) {
               />
               <input
                 type="datetime-local"
+                min={toDateTimeLocal(new Date().toISOString())}
                 value={editDateTime}
                 onChange={(e) => setEditDateTime(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"

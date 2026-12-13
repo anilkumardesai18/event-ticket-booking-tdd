@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { CalendarPlus } from 'lucide-react';
 import { eventsApi } from '../api/client';
 
 const CATEGORIES = ['Concert', 'Conference', 'Sports', 'Theatre'];
@@ -21,6 +23,13 @@ export function CreateEventPage() {
   const [seatsAvailable, setSeatsAvailable] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const isPastDate = Boolean(dateTime && new Date(dateTime) <= new Date());
+  const isInvalidPrice = Boolean(ticketPrice && Number(ticketPrice) < 0);
+  const isInvalidSeats = Boolean(
+    seatsAvailable &&
+      (!Number.isInteger(Number(seatsAvailable)) || Number(seatsAvailable) < 1)
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,30 +61,42 @@ export function CreateEventPage() {
   };
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Admin — Create Event
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Publish a new upcoming event for ticket bookings.
-        </p>
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-2xl border border-[#E2E8F0] bg-white/90 p-8 shadow-glass backdrop-blur-md"
+      >
+        <div className="mb-6 flex items-center gap-3">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#4F46E5]/10 text-[#4F46E5]">
+            <CalendarPlus className="h-5 w-5" />
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+              Admin — Create Event
+            </h1>
+            <p className="text-sm text-slate-500">
+              Publish a new upcoming event for ticket bookings.
+            </p>
+          </div>
+        </div>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+            className="mb-5 rounded-xl border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#EF4444]"
           >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="eventCode"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-semibold text-slate-700"
               >
                 Event Code
               </label>
@@ -86,13 +107,14 @@ export function CreateEventPage() {
                 placeholder="EVT-2026"
                 value={eventCode}
                 onChange={(e) => setEventCode(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-[#4F46E5] focus:outline-none"
               />
             </div>
+
             <div>
               <label
                 htmlFor="category"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-semibold text-slate-700"
               >
                 Category
               </label>
@@ -100,7 +122,7 @@ export function CreateEventPage() {
                 id="category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-[#4F46E5] focus:outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -109,67 +131,74 @@ export function CreateEventPage() {
                 ))}
               </select>
             </div>
-          </div>
 
-          <div>
-            <label
-              htmlFor="name"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Event Name
-            </label>
-            <input
-              id="name"
-              type="text"
-              required
-              placeholder="Summer Music Festival"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="name"
+                className="block text-sm font-semibold text-slate-700"
+              >
+                Event Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                required
+                placeholder="Summer Music Festival"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-[#4F46E5] focus:outline-none"
+              />
+            </div>
 
-          <div>
-            <label
-              htmlFor="venue"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Venue
-            </label>
-            <input
-              id="venue"
-              type="text"
-              required
-              placeholder="Grand Arena"
-              value={venue}
-              onChange={(e) => setVenue(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="venue"
+                className="block text-sm font-semibold text-slate-700"
+              >
+                Venue
+              </label>
+              <input
+                id="venue"
+                type="text"
+                required
+                placeholder="Grand Arena"
+                value={venue}
+                onChange={(e) => setVenue(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-[#4F46E5] focus:outline-none"
+              />
+            </div>
 
-          <div>
-            <label
-              htmlFor="dateTime"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Date &amp; Time
-            </label>
-            <input
-              id="dateTime"
-              type="datetime-local"
-              required
-              min={getNowLocal()}
-              value={dateTime}
-              onChange={(e) => setDateTime(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="dateTime"
+                className="block text-sm font-semibold text-slate-700"
+              >
+                Date &amp; Time
+              </label>
+              <input
+                id="dateTime"
+                type="datetime-local"
+                required
+                min={getNowLocal()}
+                value={dateTime}
+                onChange={(e) => setDateTime(e.target.value)}
+                className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm shadow-sm focus:outline-none ${
+                  isPastDate
+                    ? 'border-[#EF4444] focus:border-[#EF4444]'
+                    : 'border-[#E2E8F0] focus:border-[#4F46E5]'
+                }`}
+              />
+              {isPastDate && (
+                <p className="mt-1 text-xs font-medium text-[#EF4444]">
+                  Event date must be in future
+                </p>
+              )}
+            </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="ticketPrice"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-semibold text-slate-700"
               >
                 Ticket Price ($)
               </label>
@@ -181,13 +210,19 @@ export function CreateEventPage() {
                 required
                 value={ticketPrice}
                 onChange={(e) => setTicketPrice(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm tabular-nums shadow-sm focus:border-[#4F46E5] focus:outline-none"
               />
+              {isInvalidPrice && (
+                <p className="mt-1 text-xs font-medium text-[#EF4444]">
+                  Price must be 0 or greater
+                </p>
+              )}
             </div>
+
             <div>
               <label
                 htmlFor="seatsAvailable"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-semibold text-slate-700"
               >
                 Seats Available
               </label>
@@ -198,20 +233,27 @@ export function CreateEventPage() {
                 required
                 value={seatsAvailable}
                 onChange={(e) => setSeatsAvailable(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm tabular-nums shadow-sm focus:border-[#4F46E5] focus:outline-none"
               />
+              {isInvalidSeats && (
+                <p className="mt-1 text-xs font-medium text-[#EF4444]">
+                  Seats must be an integer &gt;= 1
+                </p>
+              )}
             </div>
           </div>
 
-          <button
+          <motion.button
             type="submit"
-            disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-60"
+            disabled={submitting || isPastDate || isInvalidPrice || isInvalidSeats}
+            whileHover={{ scale: 1.015 }}
+            whileTap={{ scale: 0.97 }}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Creating Event...' : 'Create Event'}
-          </button>
+          </motion.button>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 }

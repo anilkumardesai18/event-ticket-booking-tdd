@@ -76,7 +76,7 @@ describe('BookingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /cancel booking/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
+      expect(screen.getByText('CANCELLED')).toBeInTheDocument();
     });
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/bookings/5/cancel',

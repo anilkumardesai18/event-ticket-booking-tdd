@@ -99,7 +99,7 @@ describe('EventsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /book tickets/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/booking confirmed/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/booking confirmed/i).length).toBeGreaterThan(0);
     });
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/events/1/book',

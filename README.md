@@ -126,14 +126,17 @@ npm test
 ## My AI Usage
 
 ### Tools Used
-- **Antigravity** (AI coding assistant) for TDD scaffolding, backend/frontend implementation, refactoring, and test verification.
+- **Google Antigravity** (AI coding assistant): Used for TDD, backend API, frontend, tests, debugging, and test verification.
+- **Meta AI**: Used for planning, understanding assessment requirements, verifying checklist against the assessment PDF, and interview prep.
 
 ### How It Was Used
-- **Strict TDD Workflow**: Prompted Antigravity to write failing Vitest + Supertest and React Testing Library specs first (`RED`), verify failures, implement minimal clean-architecture layers (`routes -> controllers -> services -> Prisma`), and verify passing tests (`GREEN`) before committing.
-- **Database & Transaction Design**: Used Prisma ORM with SQLite (`dev.db` for development, `test.db` for integration tests) and `prisma.$transaction` for atomic seat reservation and cancellation.
-- **Frontend & Spec Alignment**: Generated React + Tailwind components and updated endpoints/UI controls to match the exact API specification.
+- **Strict TDD Workflow (Antigravity)**: Prompted Antigravity to write failing Vitest + Supertest and React Testing Library specs first (`RED`), verify failures, implement minimal clean-architecture layers (`routes -> controllers -> services -> Prisma`), and verify passing tests (`GREEN`) before committing.
+- **Database & Transaction Design (Antigravity)**: Used Prisma ORM with SQLite (`dev.db` for development, `test.db` for integration tests) and `prisma.$transaction` for atomic seat reservation and cancellation.
+- **Frontend & Spec Alignment (Antigravity)**: Generated React + Tailwind components and updated endpoints/UI controls to match the exact API specification.
+- **Planning & Assessment Verification (Meta AI)**: Used Meta AI to plan the project structure, break down assessment requirements, verify the final checklist against the assessment PDF, and prepare for the interview discussion.
 
 ### Reflection
+- AI helped me move fast, but I verified every test and business rule myself. All business rules were tested with TDD.
 - Enforcing **RED → GREEN** commits caught subtle issues early—such as Express route ordering (`/api/events/search` before `/api/events/:id`) and concurrent `fetch` state resets in `EventsPage` when refreshing seat counts after booking.
 - Keeping controllers thin and business rules inside service functions made validation, error handling (`{ "message": "..." }`), and unit/integration testing straightforward.
 

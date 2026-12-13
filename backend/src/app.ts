@@ -7,7 +7,11 @@ import { errorHandler } from './middleware/errorHandler';
 
 export const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || '*',
+  })
+);
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
